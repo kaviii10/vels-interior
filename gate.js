@@ -3,12 +3,12 @@
   'use strict';
   var says = document.getElementById('t');
   var form = document.querySelector('form');
-  var here = new URL('.', location.href).pathname;
   var codeInLink = function () {
     return decodeURIComponent(location.hash.slice(1)).trim();
   };
+  var wanted = location.pathname; /* the site, or one page of it with a door of its own (add.js) */
   var code = codeInLink();
-  history.replaceState(null, '', here); /* the code leaves the address bar at once */
+  history.replaceState(null, '', wanted); /* the code leaves the address bar at once */
 
   var ask = function (words) {
     says.textContent = words;
@@ -44,7 +44,7 @@
         return tell(registration.active, { code: typed });
       })
       .then(function (right) {
-        if (right === true) location.replace(here);
+        if (right === true) location.replace(wanted);
         else ask('That code does not open this preview.');
       })
       .catch(function () {
@@ -59,7 +59,7 @@
   addEventListener('hashchange', function () {
     var typed = codeInLink();
     if (!typed) return;
-    history.replaceState(null, '', here);
+    history.replaceState(null, '', wanted);
     open(typed);
   });
   if (code) open(code);
