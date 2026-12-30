@@ -1,5 +1,5 @@
 @font-face {
-  font-family: Goudy;
+  font-family: 'Alex Brush';
   src: url(gate.woff2) format('woff2');
   font-display: swap;
 }
@@ -17,18 +17,16 @@ body {
   background: #151311;
   color: #f3ece1;
   font:
-    400 22px/1.4 Goudy,
-    Georgia,
-    serif;
+    400 19px/1.45 system-ui,
+    sans-serif;
   padding: 24px;
 }
 main {
   width: min(420px, 100%);
 }
 h1 {
-  font-weight: 400;
-  font-size: 52px;
-  line-height: 1;
+  font: 400 68px/1 'Alex Brush', cursive;
+  color: #f0cf92;
   margin: 0 0 14px;
 }
 form {
