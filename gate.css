@@ -1,5 +1,5 @@
 @font-face {
-  font-family: 'Instrument Serif';
+  font-family: Goudy;
   src: url(gate.woff2) format('woff2');
   font-display: swap;
 }
@@ -17,7 +17,7 @@ body {
   background: #151311;
   color: #f3ece1;
   font:
-    400 22px/1.35 'Instrument Serif',
+    400 22px/1.4 Goudy,
     Georgia,
     serif;
   padding: 24px;
