@@ -59,7 +59,10 @@ async function read(using, name) {
   if (films.has(name)) return films.get(name);
   const signed = new Uint8Array(await crypto.subtle.sign('HMAC', using.n, bytesOf(name)));
   const scrambled = [...signed.slice(0, 16)].map(byte => byte.toString(16).padStart(2, '0')).join('');
-  const response = await fetch(`${HOME}x/${scrambled}`);
+  /* the host lets a browser keep its copy for ten minutes. Words and looks are asked for again each time, so a new one shows at once.
+     A picture that changes gets a new name, near enough, and those can stay */
+  const fresh = /\.(html|css|js)$/.test(name) ? 'no-cache' : 'default';
+  const response = await fetch(`${HOME}x/${scrambled}`, { cache: fresh });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error('net');
   const bytes = await response.arrayBuffer();
