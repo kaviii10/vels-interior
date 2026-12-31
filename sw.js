@@ -53,18 +53,23 @@ const forget = () => {
 };
 
 /* ---------- opening a file ---------- */
+const checked = new Map(); /* when each page, look and script was last asked for */
 const films = new Map(); /* a phone asks for a film in many small pieces, so the last two stay open */
 /* null when there's no such file. Throws when the code is wrong, or 'net' when the host is away */
 async function read(using, name) {
   if (films.has(name)) return films.get(name);
   const signed = new Uint8Array(await crypto.subtle.sign('HMAC', using.n, bytesOf(name)));
   const scrambled = [...signed.slice(0, 16)].map(byte => byte.toString(16).padStart(2, '0')).join('');
-  /* the host lets a browser keep its copy for ten minutes. Words and looks are asked for again each time, so a new one shows at once.
-     A picture that changes gets a new name, near enough, and those can stay */
-  const fresh = /\.(html|css|js)$/.test(name) ? 'no-cache' : 'default';
+  /* the host lets a browser keep its copy for ten minutes. Words and looks are asked for again once a minute, and each time somebody
+     presses refresh, so a new one shows at once and going from page to page doesn't wait for the net. A picture that changes gets a
+     new name, near enough, and those can stay */
+  const now = Date.now();
+  const old = /\.(html|css|js)$/.test(name) && !(now - checked.get(name) < 60000);
+  const fresh = old ? 'no-cache' : 'default';
   const response = await fetch(`${HOME}x/${scrambled}`, { cache: fresh });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error('net');
+  if (old) checked.set(name, now);
   const bytes = await response.arrayBuffer();
   const how = { name: 'AES-GCM', iv: bytes.slice(0, 12), additionalData: bytesOf(name) };
   const opened = await crypto.subtle.decrypt(how, using.a, bytes.slice(12));
@@ -97,6 +102,7 @@ function answerWith(bytes, name, range) {
 
 async function answer(request, name) {
   const isPage = request.mode === 'navigate';
+  if (isPage && request.cache !== 'default') checked.clear();
   keys = keys || (await store('readonly', box => box.get('k')).catch(() => null));
   if (!keys) return isPage && name && name !== 'index.html' ? Response.redirect(HOME) : fetch(request);
   if (!name || name.endsWith('/')) name += 'index.html';
